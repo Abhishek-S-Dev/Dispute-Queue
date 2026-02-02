@@ -20,5 +20,10 @@ Rails.application.routes.draw do
     resources :disputes, only: [:create]
   end
 
-  resources :disputes, only: [:index, :show]
+
+  resources :disputes, only: [:index, :show] do
+  member do
+    patch :transition
+  end
+end
 end
