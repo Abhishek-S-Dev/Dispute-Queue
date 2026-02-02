@@ -4,9 +4,6 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
-  enum role: {
-    admin: 0,
-    reviewer: 1,
-    read_only: 2
-  }
+    enum :role, [ :admin, :reviewer, :read_only]
+
 end

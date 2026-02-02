@@ -9,7 +9,7 @@ class Webhooks::DisputesController < ActionController::Base
       return render json: { error: "invalid payload" }, status: :unprocessable_entity
     end
 
-    DisputeWebhookJob.perform_async(payload)
+    DisputeWebhookJob.perform_later(payload)
 
     render json: { status: "accepted" }, status: :accepted
   end
