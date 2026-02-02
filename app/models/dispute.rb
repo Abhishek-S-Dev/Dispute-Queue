@@ -1,4 +1,3 @@
-# app/models/dispute.rb
 class Dispute < ApplicationRecord
   belongs_to :charge
   has_many :case_actions, dependent: :destroy
@@ -15,6 +14,7 @@ class Dispute < ApplicationRecord
     won? || lost?
   end
 
+
   def can_transition_to?(new_status)
     case status
     when "open"
@@ -24,16 +24,17 @@ class Dispute < ApplicationRecord
     when "awaiting_decision"
       %w[won lost].include?(new_status)
     when "won", "lost"
-      new_status == "reopened"
-    when "reopened"
-      %w[needs_evidence awaiting_decision].include?(new_status)
+      new_status == "open"
     else
       false
     end
   end
 
+
   def transition_to!(new_status, actor:, note: nil)
     raise ArgumentError, "Invalid transition" unless can_transition_to?(new_status)
+
+    from_status = status
 
     transaction do
       update!(
@@ -45,7 +46,7 @@ class Dispute < ApplicationRecord
         actor: actor,
         action: "transition",
         note: note,
-        details: { from: status, to: new_status }
+        details: { from: from_status, to: new_status }
       )
     end
   end
