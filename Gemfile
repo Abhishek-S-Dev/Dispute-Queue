@@ -61,3 +61,20 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+  # Authentication
+  gem 'devise'
+
+  # Authorization (RBAC)
+  gem 'pundit'
+
+  # Background jobs
+  gem 'sidekiq'
+  gem 'redis', '~> 5.0'
+
+  # State machine for disputes
+  gem 'state_machines-activerecord'
+
+  # Reporting helpers
+  gem 'groupdate'
+  gem 'chartkick'
