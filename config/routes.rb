@@ -19,7 +19,7 @@ Rails.application.routes.draw do
   namespace :webhooks do
     resources :disputes, only: [:create]
   end
-
+ get "/reports/daily_dispute_volume", to: "reports#daily_dispute_volume"
 
   resources :disputes, only: [:index, :show] do
   member do

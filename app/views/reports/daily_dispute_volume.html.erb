@@ -1,0 +1,20 @@
+<h1>Daily Dispute Volume</h1>
+
+<table border="1" cellpadding="8">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Disputes</th>
+      <th>Total Amount (USD)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @rows.each do |row| %>
+      <tr>
+        <td><%= row.day %></td>
+        <td><%= row.dispute_count %></td>
+        <td>$<%= row.total_amount_cents.to_f / 100 %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
