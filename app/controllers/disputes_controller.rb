@@ -1,7 +1,22 @@
 # app/controllers/disputes_controller.rb
 class DisputesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_dispute, only: [:show, :transition]
+  before_action :set_dispute, only: [:show, :transition, :add_evidence]
+
+   def add_evidence
+    authorize @dispute, :transition?  # only admin/reviewer
+
+    evidence = @dispute.evidences.build(
+      kind: params[:kind] || "note",
+      metadata: { note: params[:note], file_path: params[:file_path] }
+    )
+
+    if evidence.save
+      redirect_to @dispute, notice: "Evidence added."
+    else
+      redirect_to @dispute, alert: evidence.errors.full_messages.join(", ")
+    end
+  end
 
   def index
     @disputes = Dispute.all
