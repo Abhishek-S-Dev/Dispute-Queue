@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  get "disputes/index"
+  get "disputes/show"
   devise_for :users
   require "sidekiq/web"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -14,4 +16,9 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   post "/webhooks/disputes", to: "webhooks/disputes#create"
+  namespace :webhooks do
+    resources :disputes, only: [:create]
+  end
+
+  resources :disputes, only: [:index, :show]
 end

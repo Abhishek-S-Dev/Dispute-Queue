@@ -1,0 +1,32 @@
+<h1>Dispute <%= @dispute.external_id %></h1>
+
+<h2>Summary</h2>
+<ul>
+  <li>Status: <strong><%= @dispute.status %></strong></li>
+  <li>Amount: $<%= @dispute.amount_cents / 100.0 %></li>
+  <li>Charge: <%= @dispute.charge.external_id %></li>
+  <li>Opened At: <%= @dispute.opened_at %></li>
+  <li>Closed At: <%= @dispute.closed_at || "—" %></li>
+</ul>
+
+<h2>Case Actions</h2>
+<ul>
+  <% @dispute.case_actions.each do |action| %>
+    <li>
+      <%= action.created_at %> —
+      <strong><%= action.actor %></strong>
+      (<%= action.action %>)
+      <%= action.note %>
+    </li>
+  <% end %>
+</ul>
+
+<h2>Evidence</h2>
+<ul>
+  <% @dispute.evidences.each do |evidence| %>
+    <li>
+      <%= evidence.kind %> —
+      <%= evidence.metadata %>
+    </li>
+  <% end %>
+</ul>
