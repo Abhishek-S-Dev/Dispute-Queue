@@ -90,6 +90,21 @@
     background: #1d4ed8;
   }
 
+  .btn-danger {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    float: right;
+  }
+
+  .btn-danger:hover {
+    background: #b91c1c;
+  }
+
   .action-item {
     padding: 8px 0;
     border-bottom: 1px dashed #e5e7eb;
@@ -184,8 +199,18 @@
     <% if @dispute.evidences.any? %>
       <% @dispute.evidences.each do |evidence| %>
         <div class="evidence-item">
-          <strong><%= evidence.kind %></strong><br>
-          <%= evidence.metadata %><br>
+          <strong><%= evidence.kind %></strong>
+          <% if policy(evidence).destroy? %>
+            <%= button_to "Remove", dispute_evidence_path(@dispute, evidence), method: :delete, form: { data: { turbo_confirm: "Remove this evidence?" } }, class: "btn-danger" %>
+          <% end %>
+          <br>
+          <% if evidence.metadata.is_a?(Hash) %>
+            <%= evidence.metadata["note"] if evidence.metadata["note"].present? %>
+            <%= " — #{evidence.metadata['file_path']}" if evidence.metadata["file_path"].present? %>
+          <% else %>
+            <%= evidence.metadata %>
+          <% end %>
+          <br>
           <span class="muted"><%= evidence.created_at %></span>
         </div>
       <% end %>

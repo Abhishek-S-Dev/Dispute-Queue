@@ -6,7 +6,19 @@ class Webhooks::DisputesController < ActionController::Base
 
     required_keys = %w[event_type occurred_at dispute]
     unless required_keys.all? { |k| payload.key?(k) }
-      return render json: { error: "invalid payload" }, status: :unprocessable_entity
+      return render json: { error: "invalid payload", missing: required_keys - payload.keys }, status: :unprocessable_entity
+    end
+
+    dispute = payload["dispute"].is_a?(Hash) ? payload["dispute"] : {}
+    required_dispute_keys = %w[charge_external_id dispute_external_id amount_cents currency status]
+    unless required_dispute_keys.all? { |k| dispute.key?(k) }
+      return render json: { error: "invalid dispute payload", missing: required_dispute_keys - dispute.keys }, status: :unprocessable_entity
+    end
+
+    begin
+      Time.iso8601(payload["occurred_at"].to_s)
+    rescue ArgumentError
+      return render json: { error: "invalid occurred_at" }, status: :unprocessable_entity
     end
 
     DisputeWebhookJob.perform_later(payload)

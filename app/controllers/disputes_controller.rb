@@ -12,6 +12,12 @@ class DisputesController < ApplicationController
     )
 
     if evidence.save
+      @dispute.case_actions.create!(
+        actor: current_user.email,
+        action: "evidence_added",
+        note: "Evidence added (#{evidence.kind})",
+        details: { evidence_id: evidence.id, metadata: evidence.metadata }
+      )
       redirect_to @dispute, notice: "Evidence added."
     else
       redirect_to @dispute, alert: evidence.errors.full_messages.join(", ")

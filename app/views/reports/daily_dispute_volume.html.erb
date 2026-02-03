@@ -1,6 +1,15 @@
 <h1>Daily Dispute Volume</h1>
+<p class="muted">Counts and total disputed amount per day. Filters use your time zone.</p>
 
-<table border="1" cellpadding="8">
+<%= form_with url: reports_daily_dispute_volume_path, method: :get, local: true do %>
+  <label>From</label>
+  <%= date_field_tag :from, params[:from], style: "margin-right: 12px;" %>
+  <label>To</label>
+  <%= date_field_tag :to, params[:to], style: "margin-right: 12px;" %>
+  <%= submit_tag "Apply" %>
+<% end %>
+
+<table border="1" cellpadding="8" style="margin-top: 16px;">
   <thead>
     <tr>
       <th>Date</th>
@@ -13,8 +22,15 @@
       <tr>
         <td><%= row.day %></td>
         <td><%= row.dispute_count %></td>
-        <td>$<%= row.total_amount_cents.to_f / 100 %></td>
+        <td>$<%= (row.total_amount_cents.to_f / 100).round(2) %></td>
       </tr>
     <% end %>
   </tbody>
 </table>
+<p style="margin-top: 12px;">
+  <%= link_to "JSON", reports_daily_dispute_volume_path(format: :json, from: params[:from], to: params[:to]) %> (chart-friendly)
+</p>
+<p style="margin-top: 16px;">
+  <%= link_to "Time to Decision", reports_time_to_decision_path %> |
+  <%= link_to "Dispute Queue", root_path %>
+</p>

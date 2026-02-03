@@ -1,0 +1,19 @@
+one:
+  charge: one
+  external_id: dp_001
+  status: open
+  amount_cents: 10000
+  currency: USD
+  opened_at: <%= 2.days.ago %>
+  closed_at:
+  external_payload: {}
+
+two:
+  charge: two
+  external_id: dp_002
+  status: awaiting_decision
+  amount_cents: 25500
+  currency: USD
+  opened_at: <%= 3.days.ago %>
+  closed_at:
+  external_payload: {}
