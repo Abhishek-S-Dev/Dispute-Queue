@@ -29,7 +29,7 @@ Rails.application.routes.draw do
 
   resources :disputes, only: [:index, :show] do
     member do
-      patch :transition
+      post :transition
       post  :add_evidence
     end
   end

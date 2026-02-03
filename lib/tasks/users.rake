@@ -10,10 +10,11 @@ namespace :users do
     users.each do |attrs|
       user = User.find_or_initialize_by(email: attrs[:email])
      user.assign_attributes(
-  password: "password123",
-  password_confirmation: "password123",
-  time_zone: "Asia/Kolkata"
-)
+        password: "password123",
+        role: attrs[:role],
+        password_confirmation: "password123",
+        time_zone: "Asia/Kolkata"
+      )
 
       if user.save
         puts "Created or updated #{attrs[:role]} user: #{attrs[:email]}"
