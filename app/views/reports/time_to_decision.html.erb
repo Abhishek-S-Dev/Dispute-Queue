@@ -1,0 +1,39 @@
+<h1>Time to Decision</h1>
+<p class="muted">Duration from dispute opened to final won/lost, grouped by week (user time zone).</p>
+
+<% if @weekly.present? %>
+  <table border="1" cellpadding="8" style="margin-top: 16px;">
+    <thead>
+      <tr>
+        <th>Week starting</th>
+        <th>Disputes</th>
+        <th>p50 (seconds)</th>
+        <th>p90 (seconds)</th>
+        <th>p50 (days)</th>
+        <th>p90 (days)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @weekly.each do |week_start, stats| %>
+        <tr>
+          <td><%= week_start.to_date %></td>
+          <td><%= stats[:count] %></td>
+          <td><%= stats[:p50_seconds]&.round(1) %></td>
+          <td><%= stats[:p90_seconds]&.round(1) %></td>
+          <td><%= (stats[:p50_seconds] / 86400.0).round(2) if stats[:p50_seconds] %></td>
+          <td><%= (stats[:p90_seconds] / 86400.0).round(2) if stats[:p90_seconds] %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p style="margin-top: 12px;">
+    <%= link_to "JSON", reports_time_to_decision_path(format: :json) %> (chart-friendly)
+  </p>
+<% else %>
+  <p class="muted">No closed disputes in the selected date range.</p>
+<% end %>
+
+<p style="margin-top: 24px;">
+  <%= link_to "Daily Dispute Volume", reports_daily_dispute_volume_path %> |
+  <%= link_to "Dispute Queue", root_path %>
+</p>

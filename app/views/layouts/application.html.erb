@@ -20,7 +20,11 @@
 
   <body>
     <header class="app-header">
-
+      <nav style="margin-bottom: 16px;">
+        <%= link_to "Dispute Queue", root_path %>
+        | <%= link_to "Daily Volume", reports_daily_dispute_volume_path %>
+        | <%= link_to "Time to Decision", reports_time_to_decision_path %>
+      </nav>
       <div class="header-right">
         <% if user_signed_in? %>
           <%= button_to "Sign out",
