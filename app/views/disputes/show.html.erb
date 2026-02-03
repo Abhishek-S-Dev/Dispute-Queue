@@ -1,32 +1,218 @@
-<h1>Dispute <%= @dispute.external_id %></h1>
+<style>
+  .dispute-container {
+    max-width: 900px;
+    margin: 32px auto;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1f2937;
+  }
 
-<h2>Summary</h2>
-<ul>
-  <li>Status: <strong><%= @dispute.status %></strong></li>
-  <li>Amount: $<%= @dispute.amount_cents / 100.0 %></li>
-  <li>Charge: <%= @dispute.charge.external_id %></li>
-  <li>Opened At: <%= @dispute.opened_at %></li>
-  <li>Closed At: <%= @dispute.closed_at || "—" %></li>
-</ul>
+  h1 {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
 
-<h2>Case Actions</h2>
-<ul>
-  <% @dispute.case_actions.each do |action| %>
-    <li>
-      <%= action.created_at %> —
-      <strong><%= action.actor %></strong>
-      (<%= action.action %>)
-      <%= action.note %>
-    </li>
+  h2 {
+    font-size: 20px;
+    margin-top: 32px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 4px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin-top: 24px;
+    margin-bottom: 8px;
+  }
+
+  ul {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  li {
+    margin-bottom: 8px;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  .muted {
+    color: #6b7280;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: #eef2ff;
+    color: #3730a3;
+    margin-left: 6px;
+  }
+
+  label {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    margin-top: 4px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  textarea {
+    min-height: 80px;
+  }
+
+  input[type="submit"] {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  input[type="submit"]:hover {
+    background: #1d4ed8;
+  }
+
+  .action-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed #e5e7eb;
+  }
+
+  .action-item:last-child {
+    border-bottom: none;
+  }
+
+  .evidence-item {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: #f9fafb;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 32px 0;
+  }
+</style>
+
+<div class="dispute-container">
+  <h1>Dispute <%= @dispute.external_id %></h1>
+
+  <div class="card">
+    <h2>Summary</h2>
+    <ul>
+      <li>Status:
+        <strong><%= @dispute.status %></strong>
+        <span class="badge"><%= @dispute.status %></span>
+      </li>
+      <li>Amount: <strong>$<%= (@dispute.amount_cents / 100.0) %></strong></li>
+      <li>Charge: <%= @dispute.charge.external_id %></li>
+      <li>Opened At: <%= @dispute.opened_at %></li>
+      <li>Closed At: <%= @dispute.closed_at || "—" %></li>
+    </ul>
+  </div>
+
+  <% if policy(@dispute).transition? %>
+    <div class="card">
+      <h2>Change Status</h2>
+
+      <%= form_with url: transition_dispute_path(@dispute), method: :post, local: true do %>
+        <div>
+          <label for="new_status">New Status</label>
+          <%= select_tag :new_status,
+            options_for_select(
+              Dispute.statuses.keys.select { |status|
+                policy(@dispute).can_transition_to?(status)
+              }
+            )
+          %>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label for="note">Note (optional)</label>
+          <%= text_field_tag :note, nil, placeholder: "Why this change?" %>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <%= submit_tag "Update Dispute" %>
+        </div>
+      <% end %>
+    </div>
   <% end %>
-</ul>
 
-<h2>Evidence</h2>
-<ul>
-  <% @dispute.evidences.each do |evidence| %>
-    <li>
-      <%= evidence.kind %> —
-      <%= evidence.metadata %>
-    </li>
+  <div class="card">
+    <h2>Case Actions</h2>
+
+    <% if @dispute.case_actions.any? %>
+      <ul>
+        <% @dispute.case_actions.order(created_at: :asc).each do |action| %>
+          <li class="action-item">
+            <strong><%= action.actor %></strong>
+            <span class="muted">(<%= action.action %>)</span><br>
+            <span class="muted"><%= action.created_at %></span><br>
+            <%= action.note %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted">No actions recorded.</p>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <h2>Evidence</h2>
+
+    <% if @dispute.evidences.any? %>
+      <% @dispute.evidences.each do |evidence| %>
+        <div class="evidence-item">
+          <strong><%= evidence.kind %></strong><br>
+          <%= evidence.metadata %><br>
+          <span class="muted"><%= evidence.created_at %></span>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="muted">No evidence attached yet.</p>
+    <% end %>
+  </div>
+
+  <% if policy(@dispute).transition? %>
+    <div class="card">
+      <h3>Add Evidence</h3>
+
+      <%= form_with url: add_evidence_dispute_path(@dispute), method: :post, local: true do %>
+        <div>
+          <label for="note">Note</label>
+          <%= text_area_tag :note, nil, placeholder: "Evidence note" %>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label for="file_path">File Path (optional)</label>
+          <%= text_field_tag :file_path, nil, placeholder: "/tmp/document.pdf" %>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <%= submit_tag "Add Evidence" %>
+        </div>
+      <% end %>
+    </div>
   <% end %>
-</ul>
+</div>
