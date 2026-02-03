@@ -1,0 +1,9 @@
+one:
+  external_id: ch_001
+  amount_cents: 10000
+  currency: USD
+
+two:
+  external_id: ch_002
+  amount_cents: 25500
+  currency: USD

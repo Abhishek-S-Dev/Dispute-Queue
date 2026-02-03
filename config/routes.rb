@@ -1,6 +1,4 @@
 Rails.application.routes.draw do
-  get "disputes/index"
-  get "disputes/show"
   devise_for :users
   require "sidekiq/web"
 
@@ -15,8 +13,7 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  root "disputes#index"
 
   post "/webhooks/disputes", to: "webhooks/disputes#create"
 
@@ -30,7 +27,8 @@ Rails.application.routes.draw do
   resources :disputes, only: [:index, :show] do
     member do
       post :transition
-      post  :add_evidence
+      post :add_evidence
     end
+    resources :evidences, only: [:destroy], controller: "disputes/evidences", as: :evidence
   end
 end
